@@ -1,9 +1,12 @@
-name: Build ShamturScan APK
+name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -12,26 +15,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
+      - uses: actions/setup-node@v4
         with:
-          distribution: 'zulu'
-          java-version: '17'
+          node-version: 20
+          cache: npm
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: actions/setup-java@v4
         with:
-          flutter-version: '3.24.x'
-          channel: 'stable'
+          distribution: temurin
+          java-version: 17
 
-      - name: Install Dependencies
-        run: flutter pub get
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Build APK
-        run: flutter build apk --release
+      - name: Build web app
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build release APK
+        run: cd android && ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ShamturScan-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: Syria-AI-Studio-APK
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error

@@ -1,8 +1,14 @@
 import { AspectRatioType, ImageResolutionType } from '../types';
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
+function apiUrl(path: string) {
+  return `${API_BASE_URL}${path}`;
+}
+
 export async function checkServerHealth() {
   try {
-    const res = await fetch('/api/health');
+    const res = await fetch(apiUrl('/api/health'));
     return await res.json();
   } catch {
     return { status: 'offline', hasApiKey: false };
@@ -10,7 +16,7 @@ export async function checkServerHealth() {
 }
 
 export async function apiEnhancePrompt(prompt: string, type: 'image' | 'video' | 'song') {
-  const res = await fetch('/api/enhance-prompt', {
+  const res = await fetch(apiUrl('/api/enhance-prompt'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ prompt, type }),
@@ -25,7 +31,7 @@ export async function apiGenerateImage(params: {
   imageSize: ImageResolutionType;
   style: string;
 }) {
-  const res = await fetch('/api/generate-image', {
+  const res = await fetch(apiUrl('/api/generate-image'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -38,7 +44,7 @@ export async function apiGenerateImage(params: {
 }
 
 export async function apiEditImage(params: { imageBase64: string; prompt: string }) {
-  const res = await fetch('/api/edit-image', {
+  const res = await fetch(apiUrl('/api/edit-image'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -57,7 +63,7 @@ export async function apiGenerateVideo(params: {
   style: string;
   cameraMotion: string;
 }) {
-  const res = await fetch('/api/generate-video', {
+  const res = await fetch(apiUrl('/api/generate-video'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -70,7 +76,7 @@ export async function apiGenerateVideo(params: {
 }
 
 export async function apiCheckVideoStatus(params: { videoId: string; operationName?: string }) {
-  const res = await fetch('/api/video-status', {
+  const res = await fetch(apiUrl('/api/video-status'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -86,7 +92,7 @@ export async function apiGenerateSong(params: {
   vocal: string;
   tempo: string;
 }) {
-  const res = await fetch('/api/generate-song', {
+  const res = await fetch(apiUrl('/api/generate-song'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
